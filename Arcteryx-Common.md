@@ -4,7 +4,7 @@ Introduct common 3rd-party jars.
 
 ### Dependency  
 log4j and logback is optional, choose one implementation according to log mechanism.
-```
+```xml
 <dependency>
 	<groupId>org.apache.commons</groupId>
 	<artifactId>commons-lang3</artifactId>
