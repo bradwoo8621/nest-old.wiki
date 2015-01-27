@@ -2,6 +2,8 @@
 
 Introduct common 3rd-party jars.
 
+### Dependency  
+log4j and logback is optional, choose one implementation according to log mechanism.
 ```
 <dependency>
 	<groupId>org.apache.commons</groupId>
@@ -26,5 +28,3 @@ Introduct common 3rd-party jars.
 	<optional>true</optional>
 </dependency>
 ```
-
-log4j and logback is optional, choose one implementation according to log mechanism.
