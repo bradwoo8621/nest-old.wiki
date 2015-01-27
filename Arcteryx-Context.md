@@ -3,7 +3,7 @@ Provide a Spring context utilities(```com.github.nest.arcteryx.context.Context``
 
 ### Dependency
 Depends on spring-context and [arcteryx-common](https://github.com/bradwoo8621/nest/wiki/Arcteryx-Common). Spring-context-support is optional.
-```
+```xml
 <dependency>
 	<groupId>org.springframework</groupId>
 	<artifactId>spring-context</artifactId>
