@@ -7,7 +7,7 @@ Introduce OVal 1.84.
 ### Dependency
 Depends on [arcteryx-common](https://github.com/bradwoo8621/nest/wiki/arcteryx-common) and OVal. 
 Other jars are optional, import to project if using the features which provided by OVal EL support and path validation.
-```
+```xml
 <dependency>
 	<groupId>com.github.nest</groupId>
 	<artifactId>arcteryx-common</artifactId>
