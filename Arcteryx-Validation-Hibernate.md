@@ -5,7 +5,7 @@ No special implementation or enhancement in this project.
 
 
 ### Dependency
-Introduce glashfish el-impl and groovy for EL support. Hibernate Validator can support other EL languages through import language jars.  
+Depends on glashfish el-impl and groovy for EL support. Hibernate Validator can support other EL languages through import language jars.  
 ```
 <dependency>
 	<groupId>org.hibernate</groupId>
