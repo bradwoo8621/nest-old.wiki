@@ -1,7 +1,7 @@
 ### Arcteryx-Context
 Provide a Spring context utilities.
 
-Depends on spring-context and arcteryx-common. Spring-context-support is optional.
+Depends on spring-context and [arcteryx-common](https://github.com/bradwoo8621/nest/wiki/Arcteryx-Common). Spring-context-support is optional.
 ```
 <dependency>
 	<groupId>org.springframework</groupId>
