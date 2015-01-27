@@ -1,6 +1,6 @@
 ### Arcteryx-Validation-Hibernate
 
-Introduct Hibernate Validator 5.1.3.Final.  
+Introduce Hibernate Validator 5.1.3.Final.  
 No special implementation or enhancement in this project.  
 
 
