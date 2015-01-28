@@ -2,6 +2,7 @@
 Provide the basic operations of bean, including create/destroy/sort/find/validate.
 
 ### Feature
+#### IBeanDescriptorContext
 
 ### Dependency
 ```xml
