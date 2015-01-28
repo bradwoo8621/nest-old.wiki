@@ -2,7 +2,11 @@
 Provide the basic operations of bean, including create/destroy/sort/find/validate.
 
 ### Feature
-#### IBeanDescriptorContext
+##### IBeanDescriptorContext
+To maintain all bean descriptors.
+##### IBeanDescriptor
+Add methods to get creator/destoryer/validator/finder directly.
+#####
 
 ### Dependency
 ```xml
