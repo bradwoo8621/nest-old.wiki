@@ -6,7 +6,7 @@ Provide ```IResourceDescriptor``` to describe a resource, including ```IProperty
 Provide ```IResourceDescriptorContext``` to maintain a set of resources.
 
 ### Dependency
-[arcteryx-context](https://github.com/bradwoo8621/nest/wiki/Arcteryx-Common) is optional.
+[arcteryx-context](https://github.com/bradwoo8621/nest/wiki/Arcteryx-Context) is optional.
 ```xml
 <dependency>
 	<groupId>com.github.nest</groupId>
