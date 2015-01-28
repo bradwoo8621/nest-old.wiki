@@ -186,10 +186,84 @@ Configure validation configuration initializer via spring,
 </bean>
 ```
 ```OValValidationConfigurationInitializer``` also provided.
+###### Validator Provider
+Via spring,
+```xml
+<property name="operatorProviders">
+	<map>
+		<entry>
+			<key>
+				<util:constant
+					static-field="com.github.nest.arcteryx.meta.beans.IBeanValidator.CODE" />
+			</key>
+			<bean
+				class="com.github.nest.arcteryx.meta.beans.internal.providers.HibernateBeanValidatorProvider" />
+		</entry>
+	</map>
+</property>
+```
 ###### Constraints
 14 constraints provided, under ```com.github.nest.arcteryx.meta.beans.constraints```, which implements ```IConstraint```.  
 * One bean level: ```BeanScriptConstraint```,
 * Property level: ```DateRangeConstraint```, ```EmailConstraint```, ```LengthConstraint```, ```NotBlankConstraint```, ```NotEmptyConstraint```, ```NotNegativeConstraint```, ```NotNullConstraint```, ```NumberFormatConstraint```, ```PropertyScriptConstraint```, ```SizeConstraint```, ```TextFormatConstraint```, ```TheNumberConstraint```, ```AssertValidConstraint```.
+
+Constraints can be defined via spring,
+```xml
+<bean id="Person"
+	class="com.github.nest.arcteryx.meta.beans.internal.BeanDescriptor"
+	scope="singleton" p:name="Person" p:description="A person"
+	p:resourceClass="com.github.nest.arcteryx.meta.beans.validation.Person">
+	<property name="constraint">
+		<bean
+			class="com.github.nest.arcteryx.meta.beans.constraints.BeanScriptConstraint"
+			p:script="groovy:_this.age > 0" p:profile="com.github.nest.arcteryx.meta.beans.validation.BeanGroup" />
+	</property>
+	<property name="properties">
+		<list>
+			<bean
+				class="com.github.nest.arcteryx.meta.beans.internal.BeanPropertyDescriptor"
+				p:name="name" p:description="Name of person">
+				<property name="constraints">
+					<list>
+						<bean
+							class="com.github.nest.arcteryx.meta.beans.constraints.NotNullConstraint" />
+						<bean
+							class="com.github.nest.arcteryx.meta.beans.constraints.TextFormatConstraint"
+							p:pattern="^([A-Z]+.*)$" />
+					</list>
+				</property>
+			</bean>
+			<bean
+				class="com.github.nest.arcteryx.meta.beans.internal.BeanPropertyDescriptor"
+				p:name="birthday" p:description="Birthday of person">
+				<property name="constraint">
+					<bean
+						class="com.github.nest.arcteryx.meta.beans.constraints.DateRangeConstraint"
+						p:from="1900/01/01" p:format="yyyy/MM/dd" p:to="today" />
+				</property>
+			</bean>
+		</list>
+	</property>
+</bean>
+```
+###### Validate in Java
+```java
+Context.createApplicationContextByClassPath(HibernateValidationTest.class.getName(),
+		"/validation/HibernateValidationTest.xml");
+IBeanDescriptorContext context = Context.getContext(HibernateValidationTest.class.getName()).getBean(
+		"beans.context", BeanDescriptorContext.class);
+BeanDescriptor descriptor = context.get(Person.class);
+IBeanValidator validator = descriptor.getValidator();
+Person person = new Person();
+List<IConstraintViolation> results = validator.validate(person);
+assertNotNull(results);
+```
+Some property can be defined when declaring special constraint, such as error code, message template, severity, applies to(only in property), target(only in property), when. The last three property are only supported by OVal, if declares in 
+For OVal, ```target``` and ```when``` are supported. But they are not supported by Hibernate Validator. 
+###### Violations
+Violation including information such as error code, message template, message, path, severity, value to validate, bean to validate.  
+Error code, message template, severity are defined in constraint.
+
 
 ### Dependency
 ```xml
