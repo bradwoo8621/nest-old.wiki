@@ -388,7 +388,7 @@ public class Worker extends Person {
 }
 ```
 BeanContext will find the extend and implement relationship automatically, explicit declaration is not needed.  
-####### Customized Constraints
+###### Customized Constraints
 
 
 ### Dependency
