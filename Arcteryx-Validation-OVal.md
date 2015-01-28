@@ -15,7 +15,24 @@ Add XMLConfiguration parser base on apache digester3.
 	configurer.fromXML(is);
 	is.close();
 	```
-**FileSystemDigesterXMLConfigurer** also provided.
+**FileSystemDigesterXMLConfigurer** also provided.  
+If any customized check rule is added, and want to parse by XMLConfigurer, put the digester file as **arcteryx/validation/oval/oval-check-extensions.xml**, here is a sample:
+	```xml
+	<digester-rules>
+		<pattern value="upperCase">
+			<object-create-rule classname="com.github.nest.arcteryx.validation.oval.constraint.UpperCaseCheck" />
+			<!-- read properties and set into Check -->
+			<include
+				url="classpath:/com/github/nest/arcteryx/validation/oval/configuration/xml/oval-check-properties.xml" />
+	
+			<call-method-rule methodname="addCheck" targetoffset="1"
+				paramcount="1" paramtypes="net.sf.oval.Check" />
+			<call-param-rule paramnumber="0" stack-index="0" />
+		</pattern>
+	</digester-rules>
+	```
+XMLConfigurer will detect the additional digester file automatically.  
+**Note:** Make sure the file is existed, and at least including one check rule, or Digester will throw exception when parsing configuration.
 
 ### Dependency
 Depends on [arcteryx-common](https://github.com/bradwoo8621/nest/wiki/arcteryx-common) and OVal. 
