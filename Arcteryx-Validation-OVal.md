@@ -2,7 +2,20 @@
 Introduce OVal 1.84.
 
 ### Features
+1. MessageResolver  
+Add customized implementation **OvalResourceBundleMessageResolver** to resolve the problem which cannot find message from parent locale by original OVal **ResourceBundleMessageResolver**.  
+eg.  
+Call **ResourceBundleMessageResolver#addMessageBundle** adding a bundle at locale **en**, then call **ResourceBundleMessageResolver.getMessage** to get message, if current locale is **en_US**, will not get message from its parent **en** automatically.
 
+1. XMLConfiguration  
+Add XMLConfiguration parser base on apache digester3.
+	```java
+	ClassPathDigesterXMLConfigurer configurer = ClassPathDigesterXMLConfigurer.INSTANCE;
+	InputStream is = getClass().getResourceAsStream("test.xml");
+	configurer.fromXML(is);
+	is.close();
+	```
+**FileSystemDigesterXMLConfigurer** also provided.
 
 ### Dependency
 Depends on [arcteryx-common](https://github.com/bradwoo8621/nest/wiki/arcteryx-common) and OVal. 
