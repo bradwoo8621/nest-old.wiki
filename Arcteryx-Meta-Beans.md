@@ -258,12 +258,135 @@ Person person = new Person();
 List<IConstraintViolation> results = validator.validate(person);
 assertNotNull(results);
 ```
-Some property can be defined when declaring special constraint, such as error code, message template, severity, applies to(only in property), target(only in property), when. The last three property are only supported by OVal, if declares in 
-For OVal, ```target``` and ```when``` are supported. But they are not supported by Hibernate Validator. 
+Some property can be defined when declaring special constraint, such as error code, message template, severity, applies to(only in property), target(only in property), when, profiles. 
+```appliesTo```, ```target``` and ```when``` are only supported by OVal,  not supported by Hibernate Validator.  
+```errorCode```, ```messageTemplate``` and ```severity``` have default value if no definition in constraint.  
+```profiles``` is defined for special validation scenarios, eg. only want to validate ```NotNull```, set profiles and call validate with profiles. Note: for OVal, string is necessary; but for HibernateValidator, profiles must be full qualified class name.
 ###### Violations
 Violation including information such as error code, message template, message, path, severity, value to validate, bean to validate.  
 Error code, message template, severity are defined in constraint.
+###### Annotation Scan
+Annotation auto scan also supported, via spring,  
+```ArcteryxBeanNameGenerator``` is used to generate spring bean name.
+```ArcteryxBeanHanlder``` is used to scan the annotations. Note the bean context must be declared in ```ArcteryxBeanHanlder```.  
+```xml
+<context:component-scan base-package="com.github.nest.arcteryx.meta.beans.scan"
+	name-generator="com.github.nest.arcteryx.meta.beans.annotation.ArcteryxBeanNameGenerator">
+	<context:include-filter type="annotation"
+		expression="com.github.nest.arcteryx.meta.beans.annotation.ArcteryxBean" />
+</context:component-scan>
 
+<bean id="ArcteryxBeanHandler"
+	class="com.github.nest.arcteryx.meta.beans.annotation.ArcteryxBeanHanlder"
+	p:beanContext-ref="beans.context" />
+
+<bean id="beans.context"
+	class="com.github.nest.arcteryx.meta.beans.internal.BeanDescriptorContext"
+	scope="singleton">
+	<!-- operator providers -->
+	<property name="operatorProviders">
+		<map>
+			<entry>
+				<key>
+					<util:constant
+						static-field="com.github.nest.arcteryx.meta.beans.IBeanValidator.CODE" />
+				</key>
+				<bean
+					class="com.github.nest.arcteryx.meta.beans.internal.providers.OValBeanValidatorProvider" />
+			</entry>
+		</map>
+	</property>
+	<!-- validation configuration initializer -->
+	<property name="validationConfigurationInitializer">
+		<bean
+			class="com.github.nest.arcteryx.meta.beans.internal.validators.oval.OValValidationConfigurationInitializer">
+			<property name="loggerFactory">
+				<bean class="net.sf.oval.logging.LoggerFactorySLF4JImpl" />
+			</property>
+		</bean>
+	</property>
+</bean>
+```
+Here is a sample for annotation declaration,
+```ArcteryxBean``` is declared in type level, ```ArcteryxBeanProperty``` is declared in field or method(either getter or setter) level, only once.
+Constraint annotations can be declared in field or method(either getter or setter).
+```java
+@ArcteryxBean(name = "Person", description = "A person")
+@BeanScript(script = "groovy:_this.age > 0", profiles = { "beanscript" })
+public class Person {
+	@ArcteryxBeanProperty(description = "Name of person")
+	@NotNull(profiles = { "notnull" })
+	@NotBlank(profiles = { "notblank" })
+	private String name = null;
+
+	@ArcteryxBeanProperty(description = "Birthday of person")
+	@DateRange(from = "1900/01/01", format = "yyyy/MM/dd", to = "today", profiles = "daterange")
+	private Date birthday = null;
+
+	@ArcteryxBeanProperty(description = "Email of person")
+	@Email(profiles = "email")
+	private String email = null;
+
+	@ArcteryxBeanProperty(description = "Age of person")
+	@TheNumber.List(values = { @TheNumber(min = 1, max = 200, profiles = "number") })
+	@NotNegative(profiles = "notnegative")
+	@NumberFormat(minIntegerDigits = 1, maxIntegerDigits = 3, maxFractionDigits = 0, profiles = "numberformat")
+	private int age = 0;
+
+	@ArcteryxBeanProperty(description = "Children of person")
+	@Size(min = 1, profiles = "size")
+	@AssertValid
+	private List<Person> children = null;
+
+	@ArcteryxBeanProperty(description = "Father of person")
+	@AssertValid
+	@TheNumber(min = 25, max = 200, target = "age", profiles = "target")
+	private Person father = null;
+
+	/**
+	 * @return the name
+	 */
+	@NotEmpty(profiles = { "notempty" })
+	@TextFormat(patterns = { "^([A-Z]+.*)$" }, profiles = { "textformat" })
+	public String getName() {
+		return name;
+	}
+
+	/**
+	 * @param name
+	 *            the name to set
+	 */
+	@Length(min = 1, max = 30, profiles = "length")
+	public void setName(String name) {
+		this.name = name;
+	}
+}
+```
+###### Extends and Implements
+Constraints will be applied to implementation classes automatically.  
+eg. a ```NotNull``` constraint declared in ```Person#name```, and ```Worker extends Person```, which means the ```NotNull``` constraint automatically applies to ```Worker#name```.
+For choose the constraints which defines in interfaces or super classes in special scenarios, introduce the ```IConstraintReorganizer```, which can be defined in type and property level. The default implementation ```AbstractConstraintReorganizer``` provides to choose the constraints by type, name or overwrite all (default option if reorganizer is set).  
+eg. the ```TheNumber(min = 1)``` is overwritten by ```TheNumber(min = 20)```,  
+```java
+@ArcteryxBean(name = "Person", description = "A person")
+public class Person {
+	@ArcteryxBeanProperty(description = "Age of Person")
+	@TheNumber(min = 1)
+	private int age = 0;
+}
+@ArcteryxBean(name = "Worker", description = "A worker")
+public class Worker extends Person {
+	/**
+	 * @return the age
+	 */
+	@ArcteryxBeanProperty(description = "Age of Worker")
+	@TheNumber(min = 20)
+	@BeanPropertyConstraintReorganizer
+	public int getAge() {
+		return super.getAge();
+	}
+}
+```
 
 ### Dependency
 ```xml
