@@ -164,7 +164,32 @@ assertEquals("Test Bean 001", beans.get(2).getName());
 
 ##### Bean Validator
 The most important part of meta-beans.
-
+###### IValidationConfigurationInitializer  
+Configure validation configuration initializer via spring,  
+```xml
+<bean id="beans.context"
+	class="com.github.nest.arcteryx.meta.beans.internal.BeanDescriptorContext"
+	scope="singleton" init-method="afterBeanContextInitialized">
+	<property name="validationConfigurationInitializer">
+		<bean
+			class="com.github.nest.arcteryx.meta.beans.internal.validators.hibernate.HibernateValidationConfigurationInitializer">
+			<!-- just for a sample, default convertor initialized by itself. only 
+				the convertor which is customized need to be declared here -->
+			<property name="convertors">
+				<list>
+					<bean
+						class="com.github.nest.arcteryx.meta.beans.internal.validators.hibernate.convertors.NotNullConvertor" />
+				</list>
+			</property>
+		</bean>
+	</property>
+</bean>
+```
+```OValValidationConfigurationInitializer``` also provided.
+###### Constraints
+14 constraints provided, under ```com.github.nest.arcteryx.meta.beans.constraints```, which implements ```IConstraint```.  
+* One bean level: ```BeanScriptConstraint```,
+* Property level: ```DateRangeConstraint```, ```EmailConstraint```, ```LengthConstraint```, ```NotBlankConstraint```, ```NotEmptyConstraint```, ```NotNegativeConstraint```, ```NotNullConstraint```, ```NumberFormatConstraint```, ```PropertyScriptConstraint```, ```SizeConstraint```, ```TextFormatConstraint```, ```TheNumberConstraint```, ```AssertValidConstraint```.
 
 ### Dependency
 ```xml
